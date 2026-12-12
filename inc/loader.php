@@ -18,7 +18,6 @@ foreach (
 		'customizer/schema',
 		'customizer/register',
 		'customizer/color-guard',
-		'admin/homepage-editor',
 		'post-types/queries',
 	] as $selph_file
 ) {
