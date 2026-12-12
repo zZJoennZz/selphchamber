@@ -5,7 +5,7 @@
 ------------------------------------------------------------------- */
 @import "./tokens.css";
 @import "tailwindcss/utilities.css" layer(utilities);
-
+@reference "./globals.css";
 /* Hero overlaps the transparent sticky header (header height: ~4.5rem mobile / 5rem desktop) */
 #hero {
   margin-top: -4.5rem;

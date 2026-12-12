@@ -1,21 +1,30 @@
 /* ------------------------------------------------------------------
    GLOBALS — loaded on every page.
-   Preflight + tokens + base + shared components (.btn/.link/.wrap)
-   + header/navigation chrome (transparent-over-hero, scrolled state,
-   nav buttons, hamburger, mobile panel).
+   Preflight + tokens + base + rich-content typography (content areas
+   only) + shared components (.btn/.link/.wrap) + header/navigation
+   chrome (transparent-over-hero, scrolled state, nav buttons,
+   hamburger, mobile panel, desktop drop-down panels).
 ------------------------------------------------------------------- */
 @import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;500;600;700&display=swap");
 @import "tailwindcss/preflight.css" layer(base);
 @import "./tokens.css";
 @import "tailwindcss/utilities.css" layer(utilities);
 
+/* Classes used only inside PHP (walkers, template parts, inc/) must be
+   scanned or they are purged. Paths are relative to this file. */
+@source "../../*.php";
+@source "../../inc";
+@source "../../template-parts";
+
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
   }
 
   body {
     @apply overflow-x-hidden bg-white font-body text-base leading-relaxed text-ink antialiased;
+    font-family: "Public Sans", sans-serif;
   }
 
   h1, h2, h3 {
@@ -23,10 +32,278 @@
     letter-spacing: -0.01em;
   }
 
+  button, input, select, textarea { font: inherit; }
+  button, [type="button"], [type="submit"], [type="reset"] { cursor: pointer; }
+
+  img, video, iframe { max-width: 100%; }
+  img { height: auto; }
+
+  a { color: inherit; text-decoration: none; }
+
+  strong, b { font-weight: 700; }
+
+  ::selection {
+    background: var(--color-sky);
+    color: var(--color-ink);
+  }
+
+  /* Two-tone focus ring: a dark inner ring plus a light outer ring, so the
+     focus indicator stays visible on light, mid-tone, AND dark backgrounds. */
   :focus-visible {
-    outline: 3px solid var(--color-ink);
+    outline: 3px solid var(--color-paper);
     outline-offset: 3px;
-    border-radius: 4px;
+    box-shadow: 0 0 0 3px var(--color-ink);
+  }
+}
+
+/* ------------------------------------------------------------------
+   RICH-CONTENT TYPOGRAPHY
+   Applied inside known content containers only. This covers regular
+   HTML in templates, Gutenberg, Elementor text widgets, and theme
+   post content — but never the header/nav or footer chrome.
+
+   If you have a content block outside these containers, add the
+   class `.selph-content` to it and it will pick up these rules.
+------------------------------------------------------------------- */
+
+@layer base {
+
+  :where(
+    .entry-content,
+    .selph-content,
+    .selph-rich-text,
+    .wp-block-post-content,
+    .elementor-widget-text-editor,
+    .elementor-widget-theme-post-content,
+    main article
+  ) {
+    color: var(--color-ink);
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+
+  /* Headings */
+  :where(
+    .entry-content,
+    .selph-content,
+    .selph-rich-text,
+    .wp-block-post-content,
+    .elementor-widget-text-editor,
+    .elementor-widget-theme-post-content,
+    main article
+  ) :is(h1, h2, h3, h4, h5, h6) {
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--color-deep);
+    text-wrap: balance;
+  }
+
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) h1 {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    margin-block: 0 1.5rem;
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) h2 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin-block: 3rem 1.25rem;
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) h3 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin-block: 2rem 1rem;
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) h4 {
+    font-size: 1.375rem;
+    margin-block: 1.75rem 0.75rem;
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) h5 {
+    font-size: 1.125rem;
+    margin-block: 1.5rem 0.75rem;
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) h6 {
+    font-size: 1rem;
+    margin-block: 1.25rem 0.5rem;
+  }
+
+  /* Paragraphs */
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) p {
+    margin-block: 0 1.25rem;
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) p:last-child {
+    margin-bottom: 0;
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) small {
+    font-size: 0.875rem;
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) mark {
+    background: color-mix(in srgb, var(--color-sky) 45%, white);
+    color: var(--color-ink);
+    padding: 0.1em 0.25em;
+    border-radius: 0.2em;
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) hr {
+    border: 0;
+    border-top: 1px solid color-mix(in srgb, var(--color-ink) 15%, transparent);
+    margin-block: 2.5rem;
+  }
+
+  /* Rich-content links — never nav, nav buttons, or Elementor buttons */
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) a:not(.btn):not(.nav-link):not(.nav-btn):not(.elementor-button) {
+    color: var(--color-deep);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--color-sky);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    transition: color 0.2s ease;
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) a:not(.btn):not(.nav-link):not(.nav-btn):not(.elementor-button):hover {
+    color: var(--color-ink);
+  }
+
+  /* Lists */
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) :is(ul, ol) {
+    margin-block: 0 1.5rem;
+    padding-left: 1.75rem;
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) ul { list-style: disc; }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) ol { list-style: decimal; }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) li {
+    padding-left: 0.25rem;
+    margin-block: 0.5rem;
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) li::marker {
+    color: var(--color-deep);
+    font-weight: 700;
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) li > ul,
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) li > ol {
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  /* Blockquotes */
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) blockquote {
+    position: relative;
+    margin: 2rem 0;
+    padding: 1.5rem 1.75rem;
+    border-left: 4px solid var(--color-sky);
+    border-radius: 0 0.75rem 0.75rem 0;
+    background: color-mix(in srgb, var(--color-sky) 10%, white);
+    color: var(--color-deep);
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.7;
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) blockquote p { margin: 0 0 0.75rem; }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) blockquote p:last-child { margin-bottom: 0; }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) blockquote cite {
+    display: block;
+    margin-top: 1rem;
+    color: var(--color-ink);
+    font-size: 0.875rem;
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  /* Images and figures */
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) figure { margin-block: 2rem; }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) figure img {
+    display: block;
+    width: 100%;
+    border-radius: 0.75rem;
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) figcaption {
+    margin-top: 0.75rem;
+    color: color-mix(in srgb, var(--color-ink) 70%, white);
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+
+  /* Tables */
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) table {
+    width: 100%;
+    margin-block: 2rem;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    text-align: left;
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) :is(th, td) {
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) th {
+    background: var(--color-deep);
+    color: white;
+    font-weight: 700;
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) tr:nth-child(even) td {
+    background: color-mix(in srgb, var(--color-ink) 3%, white);
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) caption {
+    margin-bottom: 0.75rem;
+    text-align: left;
+    font-weight: 600;
+  }
+
+  /* Code */
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) :is(code, kbd) {
+    padding: 0.15em 0.4em;
+    border-radius: 0.25rem;
+    background: color-mix(in srgb, var(--color-ink) 7%, white);
+    color: var(--color-deep);
+    font-family: monospace;
+    font-size: 0.875em;
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) pre {
+    overflow-x: auto;
+    margin-block: 1.5rem;
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    background: var(--color-ink);
+    color: white;
+    line-height: 1.7;
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) pre code {
+    padding: 0;
+    background: transparent;
+    color: inherit;
+  }
+
+  /* Forms */
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) label {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: var(--color-deep);
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) select,
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.75rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
+    border-radius: 0.5rem;
+    background: white;
+    color: var(--color-ink);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) textarea {
+    min-height: 140px;
+    resize: vertical;
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) input:focus,
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) select:focus,
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) textarea:focus {
+    border-color: var(--color-deep);
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky) 35%, transparent);
+  }
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) input::placeholder,
+  :where(.entry-content, .selph-content, .selph-rich-text, .wp-block-post-content, .elementor-widget-text-editor, .elementor-widget-theme-post-content, main article) textarea::placeholder {
+    color: color-mix(in srgb, var(--color-ink) 45%, white);
   }
 }
 
@@ -46,16 +323,16 @@
   .link {
     @apply font-semibold text-deep underline decoration-sky decoration-2 underline-offset-4 transition-colors hover:text-ink;
   }
+  .link-light {
+    @apply font-semibold text-white underline decoration-sky decoration-2 underline-offset-4 transition-colors hover:text-lime;
+  }
   .wrap {
     @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
   }
 }
 
 /* ------------------------------------------------------------------
-   HEADER / NAV chrome
-   Transparent over the dark hero on the front page, solid everywhere
-   else (body.has-solid-header is added by functions.php on non-front
-   pages so nav links are never white-on-white).
+   HEADER / NAV chrome — ORIGINAL, unlayered, unchanged.
 ------------------------------------------------------------------- */
 #site-header {
   position: sticky;
@@ -74,7 +351,6 @@ body.has-solid-header #site-header {
   border-bottom-color: color-mix(in srgb, var(--color-ink) 8%, transparent);
 }
 
-/* Nav / logo colors: white over hero, dark when solid */
 #site-header .nav-link { color: var(--color-paper); transition: color .25s ease; }
 #site-header.is-scrolled .nav-link,
 body.has-solid-header #site-header .nav-link { color: var(--color-ink); }
@@ -90,7 +366,10 @@ body.has-solid-header #site-header .logo-text { color: var(--color-deep); }
 #site-header.is-scrolled .menu-btn-border,
 body.has-solid-header #site-header .menu-btn-border { border-color: var(--color-ink); color: var(--color-ink); }
 
-/* Nav action buttons */
+#site-header .nav-panel { background: var(--color-paper); }
+#site-header .nav-panel a { color: var(--color-ink); }
+#site-header .nav-panel a:hover { color: var(--color-deep); }
+
 .nav-btn {
   display: inline-flex;
   min-height: 44px;
@@ -115,14 +394,6 @@ body.has-solid-header #site-header .nav-btn-solid { background: var(--color-sky)
 #site-header.is-scrolled .nav-btn-solid:hover,
 body.has-solid-header #site-header .nav-btn-solid:hover { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
 
-/* Mobile open menu: force dark readable buttons on white panel */
-@media (max-width: 1023px) {
-  #site-header #site-nav[data-open="true"] .nav-btn-outline { border-color: var(--color-ink); color: var(--color-ink); }
-  #site-header #site-nav[data-open="true"] .nav-btn-outline:hover { background: var(--color-ink); color: var(--color-paper); }
-  #site-header #site-nav[data-open="true"] .nav-btn-solid:hover { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
-}
-
-/* Mobile open menu: solid panel so links stay readable */
 @media (max-width: 1023px) {
   #site-header #site-nav[data-open="true"] {
     background: var(--color-paper);
@@ -133,9 +404,11 @@ body.has-solid-header #site-header .nav-btn-solid:hover { background: var(--colo
   }
   #site-header #site-nav[data-open="true"] .nav-link { color: var(--color-ink); }
   #site-header #site-nav[data-open="true"] li { border-color: color-mix(in srgb, var(--color-ink) 10%, transparent); }
+  #site-header #site-nav[data-open="true"] .nav-btn-outline { border-color: var(--color-ink); color: var(--color-ink); }
+  #site-header #site-nav[data-open="true"] .nav-btn-outline:hover { background: var(--color-ink); color: var(--color-paper); }
+  #site-header #site-nav[data-open="true"] .nav-btn-solid:hover { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
 }
 
-/* Hamburger -> X */
 .hamburger-icon span {
   display: block;
   width: 20px;

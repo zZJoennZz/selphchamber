@@ -15,6 +15,8 @@
   --color-mint: #A1E4DB;
   --color-lime: #E9F8CD;
   --color-ink:  #0A2B3A;
+  --color-deep-blue: var(--color-deep);
+  --color-selph-blue: var(--color-sky);
 
   --color-paper: #FFFFFF;
   --color-cloud: #F6F9FA;

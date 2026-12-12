@@ -1,7 +1,7 @@
 /* Single post / single document — reading width, meta, document download box */
 @import "./tokens.css";
 @import "tailwindcss/utilities.css" layer(utilities);
-
+@reference "./globals.css";
 @layer components {
   .prose-selph {
     @apply max-w-3xl leading-relaxed;

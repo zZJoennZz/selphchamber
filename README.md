@@ -1,6 +1,6 @@
 # Selph Theme — Tailwind CSS setup
 
-WordPress block theme skeleton with Tailwind CSS v4 build tooling.
+Classic PHP WordPress theme with Tailwind CSS v4 build tooling. The companion Selph Chamber Helpers plugin owns portable chamber content types and editorial fields.
 
 ## Rules
 
@@ -54,3 +54,18 @@ and the utility is generated into the right entry file.
 The palette can be adjusted under **Appearance → Customize → Global Colors**.
 Changes apply to theme-wide color tokens, including buttons, links, surfaces,
 and text.
+
+
+## Companion plugin
+
+Install and activate `selph-chamber-helpers.zip` alongside the theme. The plugin registers Chamber Cards, Events, Testimonials, Communities, the Card Groups taxonomy, and their metadata. These content records remain registered when the active theme changes. The theme contains presentation templates and read/query helpers only.
+
+The plugin enables REST support for its content types and registers the associated metadata with sanitization and capability checks. Keep the plugin active when switching to another theme if you want the chamber content menus and data editing screens to remain available.
+
+## Launch checklist
+
+- Confirm Selph Chamber Helpers is active.
+- Turn off Demo mode under Appearance → Customize → Chamber Content → Site Settings.
+- Replace sample names, statistics, contact details, events, and imagery.
+- Verify every public integration and external link with the client.
+- Test keyboard navigation and all form/widget flows before launch.

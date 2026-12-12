@@ -1,7 +1,7 @@
 /* HOME (front-page) — hero, membership pitch, event highlights, sponsor strip */
 @import "./tokens.css";
 @import "tailwindcss/utilities.css" layer(utilities);
-
+@reference "./globals.css";
 @layer components {
   .hero {
     @apply bg-gradient-to-br from-deep-blue to-selph-blue text-white;

@@ -1,7 +1,7 @@
 /* Generic static pages — sidebar layout, breadcrumbs */
 @import "./tokens.css";
 @import "tailwindcss/utilities.css" layer(utilities);
-
+@reference "./globals.css";
 @layer components {
   .page-with-sidebar {
     @apply mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 py-12 lg:grid-cols-3;

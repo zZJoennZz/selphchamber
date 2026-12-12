@@ -24,6 +24,9 @@ function selph_theme_setup(): void {
 			'primary'     => __( 'Primary Menu', 'selph-theme' ),
 			'topbar_left' => __( 'Top Bar — Left', 'selph-theme' ),
 			'topbar_right'=> __( 'Top Bar — Right', 'selph-theme' ),
+			'footer_involved' => __( 'Footer: Get involved', 'selph-theme' ),
+			'footer_quick'    => __( 'Footer: Quick links', 'selph-theme' ),
+			'footer_legal'    => __( 'Footer: Legal', 'selph-theme' ),
 		]
 	);
 	load_theme_textdomain( 'selph-theme', get_template_directory() . '/languages' );
@@ -43,15 +46,12 @@ function selph_theme_setup(): void {
 		]
 	);
 	add_theme_support( 'responsive-embeds' );
+	add_theme_support( 'custom-logo', [ 'height' => 80, 'width' => 320, 'flex-height' => true, 'flex-width' => true ] );
+	if ( file_exists( get_template_directory() . '/assets/css/editor.css' ) ) {
+		add_editor_style( 'assets/css/editor.css' );
+	}
 	add_theme_support( 'wp-block-styles' );
 	add_theme_support( 'editor-styles' );
-
-	// Optional: register a primary menu once the hardcoded nav is converted.
-	// register_nav_menus(
-	// 	[
-	// 		'primary' => __( 'Primary Menu', 'selph-theme' ),
-	// 	]
-	// );
 }
 
 /**
@@ -80,7 +80,7 @@ add_filter( 'body_class', function ( array $classes ): array {
  * Whether the Selph Chamber Helpers plugin is active.
  */
 function selph_has_helpers(): bool {
-	return class_exists( '\Selph_Chamber_Helpers\Plugin' );
+	return defined( 'SELPH_CHAMBER_HELPERS_VERSION' ) && class_exists( 'Selph_Chamber_Meta_Box' );
 }
 
 /**
@@ -108,8 +108,8 @@ function selph_enqueue_assets(): void {
 	// Page-specific files, loaded ONLY where their condition is true.
 	$page_styles = [
 		'selph-frontpage' => [ 'assets/css/frontpage.css', 'is_front_page' ],
-		'selph-page'      => [ 'assets/css/page.css', 'is_page' ],
-		'selph-single'    => [ 'assets/css/single.css', 'is_singular' ],
+		'selph-page'      => [ 'assets/css/page.css', 'selph_is_inner_page' ],
+		'selph-single'    => [ 'assets/css/single.css', 'is_single' ],
 		'selph-archive'   => [ 'assets/css/archive.css', 'selph_is_archive_context' ],
 	];
 
@@ -154,6 +154,7 @@ function selph_is_archive_context(): bool {
 
 require_once get_template_directory() . '/inc/class-selph-walkers.php';
 require_once get_template_directory() . '/inc/class-selph-customizer-hero.php';
+require_once get_template_directory() . '/inc/loader.php';
 
 /**
  * Theme palette defaults shared by the Customizer and front-end styles.
@@ -195,6 +196,7 @@ function selph_customize_global_colors( WP_Customize_Manager $wp_customize ): vo
 				'default'           => $color['default'],
 				'sanitize_callback' => 'sanitize_hex_color',
 				'transport'         => 'refresh',
+				'validate_callback' => selph_color_validator( $slug ),
 			]
 		);
 		$wp_customize->add_control(
@@ -244,18 +246,20 @@ function selph_customize_header( WP_Customize_Manager $wp_customize ): void {
 
 	/* ---------- Logo ---------- */
 	$wp_customize->add_setting( 'selph_logo_type', [
-		'default'           => 'text',
+		'default'           => 'site_identity',
 		'sanitize_callback' => function ( $v ) {
-			return in_array( $v, [ 'text', 'image' ], true ) ? $v : 'text';
+			return in_array( $v, [ 'site_identity', 'text', 'image' ], true ) ? $v : 'site_identity';
 		},
 	] );
 	$wp_customize->add_control( 'selph_logo_type', [
-		'label'   => __( 'Logo type', 'selph-theme' ),
-		'section' => 'selph_header',
-		'type'    => 'radio',
-		'choices' => [
-			'text'  => __( 'Text', 'selph-theme' ),
-			'image' => __( 'Image', 'selph-theme' ),
+		'label'       => __( 'Logo source', 'selph-theme' ),
+		'description' => __( 'Choose the WordPress Site Identity logo or use the theme-specific text or image.', 'selph-theme' ),
+		'section'     => 'selph_header',
+		'type'        => 'radio',
+		'choices'     => [
+			'site_identity' => __( 'WordPress Site Identity logo', 'selph-theme' ),
+			'text'          => __( 'Custom text', 'selph-theme' ),
+			'image'         => __( 'Custom image', 'selph-theme' ),
 		],
 	] );
 
@@ -267,7 +271,7 @@ function selph_customize_header( WP_Customize_Manager $wp_customize ): void {
 		'label'           => __( 'Logo text', 'selph-theme' ),
 		'section'         => 'selph_header',
 		'type'            => 'text',
-		'active_callback' => fn() => 'text' === get_theme_mod( 'selph_logo_type', 'text' ),
+		'active_callback' => fn() => 'text' === get_theme_mod( 'selph_logo_type', 'site_identity' ),
 	] );
 
 	$wp_customize->add_setting( 'selph_logo_image_id', [
@@ -282,7 +286,7 @@ function selph_customize_header( WP_Customize_Manager $wp_customize ): void {
 				'label'           => __( 'Logo image', 'selph-theme' ),
 				'section'         => 'selph_header',
 				'mime_type'       => 'image',
-				'active_callback' => fn() => 'image' === get_theme_mod( 'selph_logo_type', 'text' ),
+				'active_callback' => fn() => 'image' === get_theme_mod( 'selph_logo_type', 'site_identity' ),
 			]
 		)
 	);
@@ -296,7 +300,7 @@ function selph_customize_header( WP_Customize_Manager $wp_customize ): void {
 		'description'     => __( 'Required for accessibility. Describe the logo.', 'selph-theme' ),
 		'section'         => 'selph_header',
 		'type'            => 'text',
-		'active_callback' => fn() => 'image' === get_theme_mod( 'selph_logo_type', 'text' ),
+		'active_callback' => fn() => 'image' === get_theme_mod( 'selph_logo_type', 'site_identity' ),
 	] );
 
 	/* ---------- Top bar ---------- */
@@ -308,17 +312,6 @@ function selph_customize_header( WP_Customize_Manager $wp_customize ): void {
 		'label'   => __( 'Hide the top bar', 'selph-theme' ),
 		'section' => 'selph_header',
 		'type'    => 'checkbox',
-	] );
-
-	$wp_customize->add_setting( 'selph_topbar_phone', [
-		'default'           => '(555) 555-0100',
-		'sanitize_callback' => 'sanitize_text_field',
-	] );
-	$wp_customize->add_control( 'selph_topbar_phone', [
-		'label'       => __( 'Top bar phone number', 'selph-theme' ),
-		'description' => __( 'Leave empty to hide. Menus are managed in Appearance → Menus.', 'selph-theme' ),
-		'section'     => 'selph_header',
-		'type'        => 'text',
 	] );
 
 	/* ---------- CTA 1 & CTA 2 ---------- */
@@ -403,4 +396,8 @@ function selph_customize_header( WP_Customize_Manager $wp_customize ): void {
 			'active_callback' => fn() => 'url' === get_theme_mod( "selph_cta{$i}_type", 'page' ),
 		] );
 	}
+}
+
+function selph_is_inner_page(): bool {
+	return is_page() && ! is_front_page();
 }

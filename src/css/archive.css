@@ -1,7 +1,7 @@
 /* Archives, document library, search results — filterable grids */
 @import "./tokens.css";
 @import "tailwindcss/utilities.css" layer(utilities);
-
+@reference "./globals.css";
 @layer components {
   .archive-toolbar {
     @apply mb-8 flex flex-wrap items-center gap-4 rounded-lg bg-cloud p-4;
