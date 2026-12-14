@@ -108,7 +108,7 @@ function selph_enqueue_assets(): void {
 	// Page-specific files, loaded ONLY where their condition is true.
 	$page_styles = [
 		'selph-frontpage' => [ 'assets/css/frontpage.css', 'is_front_page' ],
-		'selph-page'      => [ 'assets/css/page.css', 'selph_is_inner_page' ],
+		'selph-page'      => [ 'assets/css/page.css', 'is_page' ],
 		'selph-single'    => [ 'assets/css/single.css', 'is_single' ],
 		'selph-archive'   => [ 'assets/css/archive.css', 'selph_is_archive_context' ],
 	];
