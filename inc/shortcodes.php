@@ -49,7 +49,7 @@ function selph_testimonials_shortcode( $atts = [] ): string {
 	ob_start();
 	?>
 	<section class="bg-lime py-16 lg:py-20"<?php echo $aria; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
-		<div class="wrap max-w-4xl" data-carousel-scope>
+		<div class="wrap" data-carousel-scope>
 			<?php if ( '' !== $title ) : ?>
 				<h2 id="<?php echo esc_attr( $title_id ); ?>" data-reveal class="text-3xl font-extrabold sm:text-4xl"><?php echo esc_html( $title ); ?></h2>
 			<?php endif; ?>
