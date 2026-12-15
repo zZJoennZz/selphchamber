@@ -24,12 +24,9 @@ $title = selph_text( 'testimonials_title' );
 		<div data-carousel role="group" aria-roledescription="carousel" aria-label="<?php esc_attr_e( 'Member testimonials', 'selph-theme' ); ?>" aria-live="polite" class="mt-8 min-h-[13rem]">
 			<?php foreach ( $items as $item ) : ?>
 				<figure data-slide class="hero-in">
-					<blockquote class="font-display text-2xl font-bold leading-snug sm:text-3xl">&ldquo;<?php echo esc_html( $item['quote'] ); ?>&rdquo;</blockquote>
-					<figcaption class="mt-5 flex items-center gap-4 text-lg">
-						<?php
-						echo selph_image( $item['photo_id'], 'thumbnail', [ 'class' => 'h-14 w-14 rounded-full object-cover', 'alt' => '', 'loading' => 'lazy' ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-						?>
-						<span><strong><?php echo esc_html( $item['name'] ); ?></strong><?php echo '' !== $item['business'] ? ', ' . esc_html( $item['business'] ) : ''; ?></span>
+					<blockquote class="font-display text-2xl font-bold leading-snug sm:text-3xl"><?php echo wp_kses_post( wpautop( $item['content'] ) ); ?></blockquote>
+					<figcaption class="mt-5 text-lg">
+						<strong><?php if ( '' !== $item['url'] ) : ?><a class="link" href="<?php echo esc_url( $item['url'] ); ?>"><?php endif; ?><?php echo esc_html( $item['name'] ); ?><?php if ( '' !== $item['url'] ) : ?></a><?php endif; ?></strong><?php echo '' !== $item['person_title'] ? ', ' . esc_html( $item['person_title'] ) : ''; ?>
 					</figcaption>
 				</figure>
 			<?php endforeach; ?>
