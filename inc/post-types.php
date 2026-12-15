@@ -83,9 +83,9 @@ function selph_register_content_types(): void {
 /* ------------------------------------------------------------------
  * Meta boxes
  * ------------------------------------------------------------------ */
-add_action( 'init', 'selph_register_meta_boxes', 20 );
-function selph_register_meta_boxes(): void {
-	if ( ! is_admin() ) {
+add_action( 'add_meta_boxes', 'selph_register_meta_boxes', 10, 2 );
+function selph_register_meta_boxes( string $post_type, WP_Post $post ): void {
+	if ( ! is_admin() || ! in_array( $post_type, [ 'selph_event', 'selph_testimonial' ], true ) ) {
 		return;
 	}
 
