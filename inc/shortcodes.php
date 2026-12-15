@@ -167,7 +167,7 @@ function selph_month_events_shortcode( $atts = [] ): string {
 
 			<div data-reveal style="--d:.12s">
 				<?php if ( '' !== $list_title ) : ?>
-					<h3 class="text-xl font-extrabold text-deep"><?php echo esc_html( $list_title ); ?></h3>
+					<h2 id="<?php echo esc_attr( $section_id . '-this-month' ); ?>" class="scroll-mt-nav text-xl font-extrabold text-deep"><?php echo esc_html( $list_title ); ?></h2>
 				<?php endif; ?>
 				<ul class="mt-4 divide-y divide-ink/10">
 					<?php foreach ( $events as $event ) : ?>
@@ -176,11 +176,11 @@ function selph_month_events_shortcode( $atts = [] ): string {
 								<div class="text-xs font-semibold"><?php echo esc_html( $event['month'] ); ?></div>
 								<div class="font-display text-2xl font-extrabold leading-none"><?php echo esc_html( $event['day'] ); ?></div>
 							</div>
-							<div class="min-w-0 flex-1">
-								<h4 class="font-display text-lg font-bold leading-snug"><?php echo esc_html( $event['title'] ); ?></h4>
+							<div class="flex-1">
+								<h3 class="font-display text-lg font-bold leading-snug"><?php echo esc_html( $event['title'] ); ?></h3>
 								<p class="text-sm"><?php echo esc_html( implode( ', ', array_filter( [ $event['date_label'], $event['time_label'], $event['place'] ] ) ) ); ?></p>
 								<?php if ( '' !== $event['url'] ) : ?>
-									<a class="link text-sm" href="<?php echo esc_url( $event['url'] ); ?>"><?php echo esc_html( $event['link_label'] ); ?><span class="sr-only"> <?php echo esc_html( sprintf( /* translators: %s: event title. */ __( 'for %s', 'selph-theme' ), $event['title'] ) ); ?></span></a>
+									<a class="link text-sm" href="<?php echo esc_url( $event['url'] ); ?>"><?php echo esc_html( $event['link_label'] ); ?><span class="sr-only"> <?php echo esc_html( sprintf( /* translators: 1: month, 2: day. */ __( 'on %1$s %2$s', 'selph-theme' ), $event['month'], $event['day'] ) ); ?></span></a>
 								<?php endif; ?>
 							</div>
 						</li>
