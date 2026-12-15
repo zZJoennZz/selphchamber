@@ -116,6 +116,7 @@ function selph_month_events_shortcode( $atts = [] ): string {
 			'limit'         => 4,
 			'calendar_url'  => selph_link( 'calendar_url', '#events' ),
 			'calendar_label' => selph_text( 'events_btn_label' ),
+			'id'             => 'events',
 		],
 		(array) $atts,
 		'selph_month_events'
@@ -132,8 +133,9 @@ function selph_month_events_shortcode( $atts = [] ): string {
 	$intro      = trim( (string) $atts['intro'] );
 	$calendar       = esc_url( (string) $atts['calendar_url'] );
 	$calendar_label = trim( (string) $atts['calendar_label'] );
-	$section_id = wp_unique_id( 'selph-month-events-' );
-	$title_id   = $section_id . 'title';
+	$section_id = sanitize_html_class( (string) $atts['id'] );
+	$section_id = '' !== $section_id ? $section_id : wp_unique_id( 'selph-month-events-' );
+	$title_id   = $section_id . '-title';
 	$aria       = '' !== $title ? ' aria-labelledby="' . esc_attr( $title_id ) . '"' : ' aria-label="' . esc_attr__( 'Upcoming events', 'selph-theme' ) . '"';
 	$image      = selph_image(
 		(int) selph_mod( 'events_image' ),
