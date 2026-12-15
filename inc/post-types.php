@@ -94,7 +94,7 @@ function selph_register_meta_boxes(): void {
 		__( 'Event details', 'selph-theme' ),
 		[
 			[ 'key' => 'date', 'label' => __( 'Start date', 'selph-theme' ), 'type' => 'date', 'required' => true, 'help' => __( 'Required. Use the same date for a single-day event.', 'selph-theme' ) ],
-			[ 'key' => 'end_date', 'label' => __( 'End date', 'selph-theme' ), 'type' => 'date', 'required' => true, 'help' => __( 'Required. Use the same date as the start date for a single-day event.', 'selph-theme' ) ],
+			[ 'key' => 'end_date', 'label' => __( 'End date', 'selph-theme' ), 'type' => 'date', 'required' => true, 'help' => __( 'Required. Use the same date as the start date for a single-day event. The end date cannot be earlier than the start date.', 'selph-theme' ) ],
 			[ 'key' => 'start', 'label' => __( 'Start time', 'selph-theme' ), 'type' => 'time', 'help' => __( 'Optional. Uses the website timezone.', 'selph-theme' ) ],
 			[ 'key' => 'end', 'label' => __( 'End time', 'selph-theme' ), 'type' => 'time', 'help' => __( 'Optional. Leave blank if there is no fixed end time.', 'selph-theme' ) ],
 			[ 'key' => 'place', 'label' => __( 'Venue / location', 'selph-theme' ), 'type' => 'text', 'help' => __( 'Optional. Example: Chamber Conference Room or 123 Main Street.', 'selph-theme' ) ],
@@ -169,6 +169,20 @@ add_action( 'manage_selph_testimonial_posts_custom_column', static function ( st
 	}
 }, 10, 2 );
 
+
+add_action( 'save_post_selph_event', 'selph_normalize_event_date_range', 20, 2 );
+function selph_normalize_event_date_range( int $post_id, WP_Post $post ): void {
+	if ( wp_is_post_revision( $post_id ) || ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) ) {
+		return;
+	}
+
+	$start_date = (string) get_post_meta( $post_id, '_selph_date', true );
+	$end_date   = (string) get_post_meta( $post_id, '_selph_end_date', true );
+
+	if ( preg_match( '/^\\d{4}-\\d{2}-\\d{2}$/', $start_date ) && preg_match( '/^\\d{4}-\\d{2}-\\d{2}$/', $end_date ) && $end_date < $start_date ) {
+		update_post_meta( $post_id, '_selph_end_date', $start_date );
+	}
+}
 
 /** Register REST-visible metadata with explicit sanitization and authorization. */
 add_action( 'init', 'selph_chamber_register_meta', 30 );
