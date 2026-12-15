@@ -10,9 +10,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Register the page subheader meta box.
+ * Register the page hero text meta boxes.
  */
-function selph_register_page_subheader_meta_box(): void {
+function selph_register_page_hero_meta_boxes(): void {
+	add_meta_box(
+		'selph-page-header',
+		__( 'Page Hero Header', 'selph-theme' ),
+		'selph_render_page_header_meta_box',
+		'page',
+		'normal',
+		'high'
+	);
+
 	add_meta_box(
 		'selph-page-subheader',
 		__( 'Page Hero Subheader', 'selph-theme' ),
@@ -22,7 +31,36 @@ function selph_register_page_subheader_meta_box(): void {
 		'high'
 	);
 }
-add_action( 'add_meta_boxes_page', 'selph_register_page_subheader_meta_box' );
+add_action( 'add_meta_boxes_page', 'selph_register_page_hero_meta_boxes' );
+
+/**
+ * Render the custom page hero header field.
+ *
+ * @param WP_Post $post Current page.
+ */
+function selph_render_page_header_meta_box( WP_Post $post ): void {
+	$value = get_post_meta( $post->ID, '_selph_page_header', true );
+
+	wp_nonce_field( 'selph_save_page_header', 'selph_page_header_nonce' );
+	?>
+	<p>
+		<label for="selph-page-header">
+			<?php esc_html_e( 'Header text', 'selph-theme' ); ?>
+		</label>
+	</p>
+	<input
+		type="text"
+		id="selph-page-header"
+		name="selph_page_header"
+		class="widefat"
+		value="<?php echo esc_attr( $value ); ?>"
+		aria-describedby="selph-page-header-description"
+	/>
+	<p class="description" id="selph-page-header-description">
+		<?php esc_html_e( 'Optional custom heading displayed in the page hero. Leave blank to use the page title. Breadcrumbs will always use the page title.', 'selph-theme' ); ?>
+	</p>
+	<?php
+}
 
 /**
  * Render the page subheader field.
@@ -48,10 +86,47 @@ function selph_render_page_subheader_meta_box( WP_Post $post ): void {
 		aria-describedby="selph-page-subheader-description"
 	/>
 	<p class="description" id="selph-page-subheader-description">
-		<?php esc_html_e( 'Optional supporting text displayed directly below the page title in the hero. Leave blank to hide it.', 'selph-theme' ); ?>
+		<?php esc_html_e( 'Optional supporting text displayed directly below the hero heading. Leave blank to hide it.', 'selph-theme' ); ?>
 	</p>
 	<?php
 }
+
+/**
+ * Save the page hero header.
+ *
+ * @param int $post_id Page ID.
+ */
+function selph_save_page_header( int $post_id ): void {
+	if (
+		! isset( $_POST['selph_page_header_nonce'] ) ||
+		! wp_verify_nonce(
+			sanitize_text_field( wp_unslash( $_POST['selph_page_header_nonce'] ) ),
+			'selph_save_page_header'
+		)
+	) {
+		return;
+	}
+
+	if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $post_id ) ) {
+		return;
+	}
+
+	if ( ! current_user_can( 'edit_page', $post_id ) ) {
+		return;
+	}
+
+	$header = isset( $_POST['selph_page_header'] )
+		? sanitize_text_field( wp_unslash( $_POST['selph_page_header'] ) )
+		: '';
+
+	if ( '' === trim( $header ) ) {
+		delete_post_meta( $post_id, '_selph_page_header' );
+		return;
+	}
+
+	update_post_meta( $post_id, '_selph_page_header', $header );
+}
+add_action( 'save_post_page', 'selph_save_page_header' );
 
 /**
  * Save the page subheader.
