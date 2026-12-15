@@ -172,7 +172,7 @@ add_action( 'manage_selph_testimonial_posts_custom_column', static function ( st
 
 add_action( 'save_post_selph_event', 'selph_normalize_event_date_range', 20, 2 );
 function selph_normalize_event_date_range( int $post_id, WP_Post $post ): void {
-	if ( wp_is_post_revision( $post_id ) || ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) ) {
+	if ( 'selph_event' !== $post->post_type || wp_is_post_revision( $post_id ) || ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) ) {
 		return;
 	}
 
