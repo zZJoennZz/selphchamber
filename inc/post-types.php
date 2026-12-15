@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin-owned content types: cards, events, testimonials, communities.
+ * Theme-managed content types: events and testimonials.
  *
  * Sponsors, spotlights and the site alert live in the helper plugin and are
  * intentionally NOT registered here.
@@ -42,45 +42,6 @@ function selph_cpt_args( array $labels, string $icon, int $position, array $supp
 add_action( 'init', 'selph_register_content_types' );
 function selph_register_content_types(): void {
 
-	if ( ! post_type_exists( 'selph_card' ) ) {
-		register_post_type(
-			'selph_card',
-			selph_cpt_args(
-				[
-					'name'          => __( 'Chamber Cards', 'selph-theme' ),
-					'singular_name' => __( 'Chamber Card', 'selph-theme' ),
-					'add_new_item'  => __( 'Add new card', 'selph-theme' ),
-					'edit_item'     => __( 'Edit card', 'selph-theme' ),
-					'menu_name'     => __( 'Chamber Cards', 'selph-theme' ),
-					'all_items'     => __( 'All cards', 'selph-theme' ),
-				],
-				'dashicons-screenoptions',
-				26,
-				[ 'title', 'page-attributes' ]
-			)
-		);
-	}
-
-	if ( ! taxonomy_exists( 'selph_card_group' ) ) {
-		register_taxonomy(
-			'selph_card_group',
-			'selph_card',
-			[
-				'labels'            => [
-					'name'          => __( 'Card groups', 'selph-theme' ),
-					'singular_name' => __( 'Card group', 'selph-theme' ),
-				],
-				'hierarchical'      => true,
-				'public'            => false,
-				'show_ui'           => true,
-				'show_admin_column' => true,
-				'show_in_rest'      => true,
-				'rewrite'           => false,
-				'meta_box_cb'       => 'post_categories_meta_box',
-			]
-		);
-	}
-
 	if ( ! post_type_exists( 'selph_event' ) ) {
 		register_post_type(
 			'selph_event',
@@ -117,23 +78,6 @@ function selph_register_content_types(): void {
 		);
 	}
 
-	if ( ! post_type_exists( 'selph_community' ) ) {
-		register_post_type(
-			'selph_community',
-			selph_cpt_args(
-				[
-					'name'          => __( 'Communities', 'selph-theme' ),
-					'singular_name' => __( 'Community', 'selph-theme' ),
-					'add_new_item'  => __( 'Add new community', 'selph-theme' ),
-					'edit_item'     => __( 'Edit community', 'selph-theme' ),
-					'menu_name'     => __( 'Communities', 'selph-theme' ),
-				],
-				'dashicons-location-alt',
-				29,
-				[ 'title', 'thumbnail', 'page-attributes' ]
-			)
-		);
-	}
 }
 
 /* ------------------------------------------------------------------
@@ -146,27 +90,16 @@ function selph_register_meta_boxes(): void {
 	}
 
 	new Selph_Chamber_Meta_Box(
-		'selph_card',
-		__( 'Card details', 'selph-theme' ),
-		[
-			[ 'key' => 'kicker', 'label' => __( 'Small label', 'selph-theme' ), 'type' => 'text', 'help' => __( 'Optional. A short word above the title, such as "Connect".', 'selph-theme' ) ],
-			[ 'key' => 'text', 'label' => __( 'Short text', 'selph-theme' ), 'type' => 'textarea', 'help' => __( 'One or two sentences.', 'selph-theme' ) ],
-			[ 'key' => 'url', 'label' => __( 'Link', 'selph-theme' ), 'type' => 'url', 'help' => __( 'Optional. Leave empty for a card that does not link.', 'selph-theme' ) ],
-			[ 'key' => 'icon', 'label' => __( 'Icon', 'selph-theme' ), 'type' => 'select', 'choices' => [ '' => __( 'None', 'selph-theme' ) ] + selph_chamber_icon_choices() ],
-			[ 'key' => 'tone', 'label' => __( 'Color', 'selph-theme' ), 'type' => 'select', 'choices' => wp_list_pluck( selph_chamber_tones(), 'label' ) ],
-		]
-	);
-
-	new Selph_Chamber_Meta_Box(
 		'selph_event',
 		__( 'Event details', 'selph-theme' ),
 		[
-			[ 'key' => 'date', 'label' => __( 'Event date', 'selph-theme' ), 'type' => 'date', 'required' => true, 'help' => __( 'Required. Events are listed in date order and disappear from the upcoming list after the event date.', 'selph-theme' ) ],
+			[ 'key' => 'date', 'label' => __( 'Start date', 'selph-theme' ), 'type' => 'date', 'required' => true, 'help' => __( 'Required. Use the same date for a single-day event.', 'selph-theme' ) ],
+			[ 'key' => 'end_date', 'label' => __( 'End date', 'selph-theme' ), 'type' => 'date', 'required' => true, 'help' => __( 'Required. Use the same date as the start date for a single-day event.', 'selph-theme' ) ],
 			[ 'key' => 'start', 'label' => __( 'Start time', 'selph-theme' ), 'type' => 'time', 'help' => __( 'Optional. Uses the website timezone.', 'selph-theme' ) ],
 			[ 'key' => 'end', 'label' => __( 'End time', 'selph-theme' ), 'type' => 'time', 'help' => __( 'Optional. Leave blank if there is no fixed end time.', 'selph-theme' ) ],
-			[ 'key' => 'place', 'label' => __( 'Venue / location', 'selph-theme' ), 'type' => 'text', 'help' => __( 'Example: Chamber Conference Room or 123 Main Street.', 'selph-theme' ) ],
-			[ 'key' => 'url', 'label' => __( 'Registration or details URL', 'selph-theme' ), 'type' => 'url', 'help' => __( 'Optional. Use the registration page or event details page.', 'selph-theme' ) ],
-			[ 'key' => 'link_label', 'label' => __( 'Link label', 'selph-theme' ), 'type' => 'text', 'help' => __( 'For example "Register" or "Get tickets". Defaults to "Details".', 'selph-theme' ) ],
+			[ 'key' => 'place', 'label' => __( 'Venue / location', 'selph-theme' ), 'type' => 'text', 'help' => __( 'Optional. Example: Chamber Conference Room or 123 Main Street.', 'selph-theme' ) ],
+			[ 'key' => 'url', 'label' => __( 'Link URL', 'selph-theme' ), 'type' => 'url', 'help' => __( 'Optional. Enter the registration page or event details URL.', 'selph-theme' ) ],
+			[ 'key' => 'link_label', 'label' => __( 'Link text', 'selph-theme' ), 'type' => 'text', 'help' => __( 'For example "Register", "Get tickets", or "Details".', 'selph-theme' ) ],
 		]
 	);
 
@@ -179,45 +112,6 @@ function selph_register_meta_boxes(): void {
 		]
 	);
 
-	new Selph_Chamber_Meta_Box(
-		'selph_community',
-		__( 'Community details', 'selph-theme' ),
-		[
-			[ 'key' => 'url', 'label' => __( 'Website', 'selph-theme' ), 'type' => 'url', 'help' => __( 'Use the featured image for a logo or seal.', 'selph-theme' ) ],
-		]
-	);
-}
-
-/* ------------------------------------------------------------------
- * Card groups: created once, so every card has an obvious home.
- * ------------------------------------------------------------------ */
-function selph_card_groups(): array {
-	return [
-		'quick-link' => __( 'Quick links (tiles under the hero)', 'selph-theme' ),
-		'benefit'    => __( 'Why join (three benefit cards)', 'selph-theme' ),
-		'reason'     => __( 'Reasons members stay (numbered list)', 'selph-theme' ),
-		'econ'       => __( 'Economic development cards', 'selph-theme' ),
-		'pillar'     => __( 'Join band pillars', 'selph-theme' ),
-	];
-}
-
-add_action( 'after_switch_theme', 'selph_seed_card_groups' );
-add_action( 'admin_init', static function (): void {
-	if ( ! get_option( 'selph_card_groups_seeded_v1' ) ) {
-		selph_seed_card_groups();
-		update_option( 'selph_card_groups_seeded_v1', 1, false );
-	}
-} );
-
-function selph_seed_card_groups(): void {
-	if ( ! taxonomy_exists( 'selph_card_group' ) ) {
-		return;
-	}
-	foreach ( selph_card_groups() as $slug => $name ) {
-		if ( ! term_exists( $slug, 'selph_card_group' ) ) {
-			wp_insert_term( $name, 'selph_card_group', [ 'slug' => $slug ] );
-		}
-	}
 }
 
 /* ------------------------------------------------------------------
@@ -233,8 +127,10 @@ add_filter( 'manage_selph_event_posts_columns', static function ( array $cols ):
 } );
 add_action( 'manage_selph_event_posts_custom_column', static function ( string $col, int $post_id ): void {
 	if ( 'selph_date' === $col ) {
-		$date = (string) get_post_meta( $post_id, '_selph_date', true );
-		echo $date ? esc_html( wp_date( get_option( 'date_format' ), strtotime( $date . ' 12:00' ) ) ) : '&mdash;';
+		$date     = (string) get_post_meta( $post_id, '_selph_date', true );
+		$end_date = (string) get_post_meta( $post_id, '_selph_end_date', true );
+		$label    = selph_format_event_date_range( $date, $end_date );
+		echo '' !== $label ? esc_html( $label ) : '&mdash;';
 	}
 	if ( 'selph_place' === $col ) {
 		$place = (string) get_post_meta( $post_id, '_selph_place', true );
@@ -278,10 +174,8 @@ add_action( 'manage_selph_testimonial_posts_custom_column', static function ( st
 add_action( 'init', 'selph_chamber_register_meta', 30 );
 function selph_chamber_register_meta(): void {
 	$fields = [
-		'selph_card' => [ 'kicker' => 'string', 'text' => 'string', 'url' => 'url', 'icon' => 'string', 'tone' => 'string' ],
-		'selph_event' => [ 'date' => 'date', 'start' => 'time', 'end' => 'time', 'place' => 'string', 'url' => 'url', 'link_label' => 'string' ],
+		'selph_event' => [ 'date' => 'date', 'end_date' => 'date', 'start' => 'time', 'end' => 'time', 'place' => 'string', 'url' => 'url', 'link_label' => 'string' ],
 		'selph_testimonial' => [ 'quote' => 'string', 'business' => 'string' ],
-		'selph_community' => [ 'url' => 'url' ],
 	];
 	foreach ( $fields as $post_type => $meta_fields ) {
 		foreach ( $meta_fields as $key => $type ) {
