@@ -53,6 +53,11 @@
     text-wrap: balance;
   }
 
+  .page-hero__subheader {
+    @apply mt-4 max-w-3xl text-base leading-relaxed text-white sm:text-lg;
+    text-wrap: pretty;
+  }
+
   .breadcrumbs {
     @apply max-w-full text-sm leading-relaxed text-white;
   }
