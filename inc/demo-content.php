@@ -70,13 +70,13 @@ function selph_demo_cards( string $group ): array {
 }
 
 /**
- * @return array<int, array{quote: string, name: string, business: string, photo_id: int}>
+ * @return array<int, array{content: string, name: string, person_title: string, url: string}>
  */
 function selph_demo_testimonials(): array {
 	return [
-		[ 'quote' => __( 'We found our first three wholesale customers at one morning mixer. The staff remembers your name and your business.', 'selph-theme' ), 'name' => 'Maria Delgado', 'business' => 'Delgado Family Bakery', 'photo_id' => 0 ],
-		[ 'quote' => __( 'The ribbon cutting brought in more people in one afternoon than a month of ads. I would join again tomorrow.', 'selph-theme' ), 'name' => 'Daniel Ortiz', 'business' => 'Prairie Savings Bank', 'photo_id' => 0 ],
-		[ 'quote' => __( 'The leadership program changed how I think about my town and my team. Every owner should take the class.', 'selph-theme' ), 'name' => 'Priya Nair', 'business' => 'Sunrise Medical Clinic', 'photo_id' => 0 ],
+		[ 'content' => __( 'We found our first three wholesale customers at one morning mixer. The staff remembers your name and your business.', 'selph-theme' ), 'name' => 'Maria Delgado', 'person_title' => 'Owner, Delgado Family Bakery', 'url' => '' ],
+		[ 'content' => __( 'The ribbon cutting brought in more people in one afternoon than a month of ads. I would join again tomorrow.', 'selph-theme' ), 'name' => 'Daniel Ortiz', 'person_title' => 'Community Bank Manager', 'url' => '' ],
+		[ 'content' => __( 'The leadership program changed how I think about my town and my team. Every owner should take the class.', 'selph-theme' ), 'name' => 'Priya Nair', 'person_title' => 'Director, Sunrise Medical Clinic', 'url' => '' ],
 	];
 }
 
