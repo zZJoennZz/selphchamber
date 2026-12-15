@@ -20,6 +20,7 @@ foreach (
 		'customizer/color-guard',
 		'post-types/queries',
 		'partners',
+		'page-meta',
 	] as $selph_file
 ) {
 	require_once get_template_directory() . '/inc/' . $selph_file . '.php';
