@@ -49,20 +49,16 @@ $image = selph_image(
 			<?php if ( $events ) : ?>
 				<ul class="mt-4 divide-y divide-ink/10">
 					<?php foreach ( $events as $event ) : ?>
-						<li class="-mx-2 flex items-center gap-4 rounded-lg px-2 py-3 transition-colors duration-200 hover:bg-lime/70">
-							<div class="w-14 shrink-0 rounded-lg bg-lime py-2 text-center" aria-hidden="true">
-								<div class="text-xs font-semibold"><?php echo esc_html( $event['month'] ); ?></div>
-								<div class="font-display text-2xl font-extrabold leading-none"><?php echo esc_html( $event['day'] ); ?></div>
-							</div>
-							<div class="min-w-0 flex-1">
-								<p class="font-semibold"><?php echo esc_html( $event['title'] ); ?></p>
-								<p class="text-sm">
+						<li class="-mx-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 rounded-lg px-2 py-3 transition-colors duration-200 hover:bg-lime/70">
+							<span class="min-w-0 flex-1">
+								<span class="font-semibold"><?php echo esc_html( $event['title'] ); ?></span><br>
+								<span class="text-sm">
 									<?php
 									$when = trim( $event['date_label'] . ( '' !== $event['time_label'] ? ', ' . $event['time_label'] : '' ) . ( '' !== $event['place'] ? ', ' . $event['place'] : '' ) );
 									echo esc_html( $when );
 									?>
-								</p>
-							</div>
+								</span>
+							</span>
 							<?php if ( '' !== $event['url'] ) : ?>
 								<a class="link shrink-0 text-sm" href="<?php echo esc_url( $event['url'] ); ?>"><?php echo esc_html( $event['link_label'] ); ?><span class="sr-only"> <?php echo esc_html( sprintf( /* translators: %s: event title. */ __( 'for %s', 'selph-theme' ), $event['title'] ) ); ?></span></a>
 							<?php endif; ?>

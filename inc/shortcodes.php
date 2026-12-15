@@ -1,6 +1,6 @@
 <?php
 /**
- * Reusable homepage sections for testimonials and this month's events.
+ * Reusable homepage sections for testimonials and upcoming events.
  *
  * @package Selph_Theme
  */
@@ -103,84 +103,27 @@ function selph_testimonials_shortcode( $atts = [] ): string {
 }
 
 /**
- * Render upcoming events whose dates fall within the current site calendar month.
+ * Render upcoming events using the shared date-range query.
  *
  * @param array<string, mixed> $atts Shortcode attributes.
  */
 function selph_month_events_shortcode( $atts = [] ): string {
 	$atts = shortcode_atts(
 		[
-			'title'        => __( 'Events all year long', 'selph-theme' ),
-			'intro'        => '',
-			'list_title'   => __( 'Looking ahead', 'selph-theme' ),
-			'limit'        => 4,
-			'calendar_url' => '',
+			'title'          => selph_text( 'events_title' ),
+			'intro'          => selph_text( 'events_intro' ),
+			'list_title'     => selph_text( 'events_list_title' ),
+			'limit'          => 4,
+			'calendar_url'   => selph_link( 'calendar_url', '#events' ),
+			'calendar_label' => selph_text( 'events_btn_label' ),
+			'id'             => 'events',
 		],
 		(array) $atts,
 		'selph_month_events'
 	);
 
-	$today     = current_time( 'Y-m-d' );
-	$month_end = wp_date( 'Y-m-t' );
-	$limit     = max( 1, min( 12, absint( $atts['limit'] ) ) );
-	$query     = new WP_Query(
-		[
-			'post_type'      => 'selph_event',
-			'post_status'    => 'publish',
-			'posts_per_page' => $limit,
-			'meta_key'       => '_selph_date', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
-			'orderby'        => 'meta_value',
-			'meta_type'      => 'DATE',
-			'order'          => 'ASC',
-			'no_found_rows'  => true,
-			'meta_query'     => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-				[
-					'key'     => '_selph_date',
-					'value'   => [ $today, $month_end ],
-					'compare' => 'BETWEEN',
-					'type'    => 'DATE',
-				],
-			],
-		]
-	);
-
-	if ( ! $query->have_posts() ) {
-		wp_reset_postdata();
-		return '';
-	}
-
-	$events = [];
-	foreach ( $query->posts as $post ) {
-		$date = (string) get_post_meta( $post->ID, '_selph_date', true );
-		$base = date_create_immutable( $date . ' 12:00', wp_timezone() );
-		if ( ! $base ) {
-			continue;
-		}
-
-		$start      = (string) get_post_meta( $post->ID, '_selph_start', true );
-		$end        = (string) get_post_meta( $post->ID, '_selph_end', true );
-		$time_label = '';
-		$begin      = $start ? date_create_immutable( $date . ' ' . $start, wp_timezone() ) : null;
-		$finish     = $end ? date_create_immutable( $date . ' ' . $end, wp_timezone() ) : null;
-
-		if ( $begin ) {
-			$time_label = selph_format_time( $begin->getTimestamp() );
-			if ( $finish ) {
-				$time_label .= ' ' . __( 'to', 'selph-theme' ) . ' ' . selph_format_time( $finish->getTimestamp() );
-			}
-		}
-
-		$events[] = [
-			'title'      => get_the_title( $post ),
-			'date_label' => wp_date( 'l, F j', $base->getTimestamp() ),
-			'time_label' => $time_label,
-			'place'      => (string) get_post_meta( $post->ID, '_selph_place', true ),
-			'url'        => (string) get_post_meta( $post->ID, '_selph_url', true ),
-			'link_label' => (string) get_post_meta( $post->ID, '_selph_link_label', true ),
-		];
-	}
-	wp_reset_postdata();
-
+	$limit  = max( 1, min( 12, absint( $atts['limit'] ) ) );
+	$events = selph_get_events( $limit );
 	if ( ! $events ) {
 		return '';
 	}
@@ -188,10 +131,20 @@ function selph_month_events_shortcode( $atts = [] ): string {
 	$title      = trim( (string) $atts['title'] );
 	$list_title = trim( (string) $atts['list_title'] );
 	$intro      = trim( (string) $atts['intro'] );
-	$calendar   = esc_url( (string) $atts['calendar_url'] );
-	$section_id = wp_unique_id( 'selph-month-events-' );
-	$title_id   = $section_id . 'title';
-	$aria       = '' !== $title ? ' aria-labelledby="' . esc_attr( $title_id ) . '"' : ' aria-label="' . esc_attr__( 'Upcoming events this month', 'selph-theme' ) . '"';
+	$calendar       = esc_url( (string) $atts['calendar_url'] );
+	$calendar_label = trim( (string) $atts['calendar_label'] );
+	$section_id     = sanitize_html_class( (string) $atts['id'] );
+	$section_id     = '' !== $section_id ? $section_id : wp_unique_id( 'selph-month-events-' );
+	$title_id   = $section_id . '-title';
+	$aria       = '' !== $title ? ' aria-labelledby="' . esc_attr( $title_id ) . '"' : ' aria-label="' . esc_attr__( 'Upcoming events', 'selph-theme' ) . '"';
+	$image      = selph_image(
+		(int) selph_mod( 'events_image' ),
+		'large',
+		[
+			'class'   => 'aspect-[16/10] w-full object-cover',
+			'loading' => 'lazy',
+		]
+	);
 
 	ob_start();
 	?>
@@ -205,7 +158,10 @@ function selph_month_events_shortcode( $atts = [] ): string {
 					<p class="mt-4 max-w-[48ch] text-lg"><?php echo esc_html( $intro ); ?></p>
 				<?php endif; ?>
 				<?php if ( '' !== $calendar ) : ?>
-					<a class="btn btn-primary mt-6" href="<?php echo esc_url( $calendar ); ?>"><?php esc_html_e( 'View the full calendar', 'selph-theme' ); ?></a>
+					<a class="btn btn-primary mt-6" href="<?php echo esc_url( $calendar ); ?>"><?php echo esc_html( '' !== $calendar_label ? $calendar_label : __( 'View the full calendar', 'selph-theme' ) ); ?></a>
+				<?php endif; ?>
+				<?php if ( '' !== $image ) : ?>
+					<div class="mt-8 overflow-hidden rounded-2xl shadow-md ring-1 ring-ink/10"><?php echo $image; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_get_attachment_image output. ?></div>
 				<?php endif; ?>
 			</div>
 
@@ -221,7 +177,7 @@ function selph_month_events_shortcode( $atts = [] ): string {
 								<span class="text-sm"><?php echo esc_html( implode( ', ', array_filter( [ $event['date_label'], $event['time_label'], $event['place'] ] ) ) ); ?></span>
 							</span>
 							<?php if ( '' !== $event['url'] ) : ?>
-								<a class="link shrink-0 text-sm" href="<?php echo esc_url( $event['url'] ); ?>"><?php echo esc_html( '' !== $event['link_label'] ? $event['link_label'] : __( 'Details', 'selph-theme' ) ); ?><span class="sr-only"> <?php echo esc_html( sprintf( /* translators: %s: event title. */ __( 'for %s', 'selph-theme' ), $event['title'] ) ); ?></span></a>
+								<a class="link shrink-0 text-sm" href="<?php echo esc_url( $event['url'] ); ?>"><?php echo esc_html( $event['link_label'] ); ?><span class="sr-only"> <?php echo esc_html( sprintf( /* translators: %s: event title. */ __( 'for %s', 'selph-theme' ), $event['title'] ) ); ?></span></a>
 							<?php endif; ?>
 						</li>
 					<?php endforeach; ?>
