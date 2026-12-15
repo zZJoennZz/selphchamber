@@ -73,7 +73,7 @@ function selph_register_content_types(): void {
 				],
 				'dashicons-format-quote',
 				28,
-				[ 'title', 'thumbnail', 'page-attributes' ]
+				[ 'title', 'editor', 'thumbnail', 'page-attributes' ]
 			)
 		);
 	}
@@ -105,8 +105,8 @@ function selph_register_meta_boxes( string $post_type, WP_Post $post ): void {
 			'selph_testimonial',
 			__( 'Testimonial details', 'selph-theme' ),
 			[
-				[ 'key' => 'quote', 'label' => __( 'Quote', 'selph-theme' ), 'type' => 'textarea' ],
-				[ 'key' => 'business', 'label' => __( 'Business', 'selph-theme' ), 'type' => 'text' ],
+				[ 'key' => 'person_title', 'label' => __( 'Person title', 'selph-theme' ), 'type' => 'text' ],
+				[ 'key' => 'url', 'label' => __( 'Link URL (optional)', 'selph-theme' ), 'type' => 'url' ],
 			]
 		);
 		return;
@@ -118,6 +118,14 @@ function selph_register_meta_boxes( string $post_type, WP_Post $post ): void {
 		__( 'Event details', 'selph-theme' ),
 		'selph_render_event_details_meta_box',
 		'selph_event',
+		'normal',
+		'high'
+	);
+	add_meta_box(
+		'selph-testimonial-details',
+		__( 'Testimonial details', 'selph-theme' ),
+		'selph_render_testimonial_details_meta_box',
+		'selph_testimonial',
 		'normal',
 		'high'
 	);
@@ -150,6 +158,47 @@ function selph_render_event_details_meta_box( WP_Post $post ): void {
 		}
 	}
 	echo '</div>';
+}
+
+/**
+ * Render testimonial fields when the helper plugin's meta-box class is unavailable.
+ */
+function selph_render_testimonial_details_meta_box( WP_Post $post ): void {
+	wp_nonce_field( 'selph_save_testimonial_details', 'selph_testimonial_details_nonce' );
+	$title = (string) get_post_meta( $post->ID, '_selph_person_title', true );
+	$url   = (string) get_post_meta( $post->ID, '_selph_url', true );
+	?>
+	<p>
+		<label for="selph-testimonial-person-title"><strong><?php esc_html_e( 'Person title', 'selph-theme' ); ?></strong></label>
+		<input class="widefat" id="selph-testimonial-person-title" name="selph_testimonial[person_title]" type="text" value="<?php echo esc_attr( $title ); ?>">
+	</p>
+	<p>
+		<label for="selph-testimonial-url"><strong><?php esc_html_e( 'Link URL (optional)', 'selph-theme' ); ?></strong></label>
+		<input class="widefat" id="selph-testimonial-url" name="selph_testimonial[url]" type="url" value="<?php echo esc_attr( $url ); ?>">
+	</p>
+	<?php
+}
+
+/**
+ * Save testimonial fields rendered by the theme fallback meta box.
+ */
+add_action( 'save_post_selph_testimonial', 'selph_save_testimonial_details_meta_box', 10, 2 );
+function selph_save_testimonial_details_meta_box( int $post_id, WP_Post $post ): void {
+	if (
+		! isset( $_POST['selph_testimonial_details_nonce'] )
+		|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['selph_testimonial_details_nonce'] ) ), 'selph_save_testimonial_details' )
+		|| ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE )
+		|| wp_is_post_revision( $post_id )
+		|| ! current_user_can( 'edit_post', $post_id )
+		|| ! isset( $_POST['selph_testimonial'] )
+		|| ! is_array( $_POST['selph_testimonial'] )
+	) {
+		return;
+	}
+
+	$input = wp_unslash( $_POST['selph_testimonial'] );
+	update_post_meta( $post_id, '_selph_person_title', isset( $input['person_title'] ) ? sanitize_text_field( $input['person_title'] ) : '' );
+	update_post_meta( $post_id, '_selph_url', isset( $input['url'] ) ? esc_url_raw( $input['url'] ) : '' );
 }
 
 /**
@@ -229,20 +278,22 @@ add_action( 'pre_get_posts', static function ( WP_Query $query ): void {
 } );
 
 add_filter( 'enter_title_here', static function ( string $title, WP_Post $post ): string {
-	return 'selph_event' === $post->post_type ? __( 'Enter event name', 'selph-theme' ) : $title;
+	if ( 'selph_event' === $post->post_type ) { return __( 'Enter event name', 'selph-theme' ); }
+	if ( 'selph_testimonial' === $post->post_type ) { return __( 'Enter person name', 'selph-theme' ); }
+	return $title;
 }, 10, 2 );
 
 add_filter( 'manage_selph_testimonial_posts_columns', static function ( array $cols ): array {
 	return [
-		'cb'            => $cols['cb'] ?? '',
-		'title'         => __( 'Name', 'selph-theme' ),
-		'selph_company' => __( 'Business', 'selph-theme' ),
+		'cb'                 => $cols['cb'] ?? '',
+		'title'              => __( 'Person', 'selph-theme' ),
+		'selph_person_title' => __( 'Title', 'selph-theme' ),
 	];
 } );
 add_action( 'manage_selph_testimonial_posts_custom_column', static function ( string $col, int $post_id ): void {
-	if ( 'selph_company' === $col ) {
-		$business = (string) get_post_meta( $post_id, '_selph_business', true );
-		echo $business ? esc_html( $business ) : '&mdash;';
+	if ( 'selph_person_title' === $col ) {
+		$title = (string) get_post_meta( $post_id, '_selph_person_title', true );
+		echo $title ? esc_html( $title ) : '&mdash;';
 	}
 }, 10, 2 );
 
@@ -266,7 +317,7 @@ add_action( 'init', 'selph_chamber_register_meta', 30 );
 function selph_chamber_register_meta(): void {
 	$fields = [
 		'selph_event' => [ 'date' => 'date', 'end_date' => 'date', 'start' => 'time', 'end' => 'time', 'place' => 'string', 'url' => 'url', 'link_label' => 'string' ],
-		'selph_testimonial' => [ 'quote' => 'string', 'business' => 'string' ],
+		'selph_testimonial' => [ 'quote' => 'string', 'business' => 'string', 'person_title' => 'string', 'url' => 'url' ],
 	];
 	foreach ( $fields as $post_type => $meta_fields ) {
 		foreach ( $meta_fields as $key => $type ) {
