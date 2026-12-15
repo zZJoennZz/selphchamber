@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function selph_register_page_hero_meta_boxes(): void {
 	add_meta_box(
-		'selph-page-header',
+		'selph-theme-page-hero-header',
 		__( 'Page Hero Header', 'selph-theme' ),
 		'selph_render_page_header_meta_box',
 		'page',
@@ -44,13 +44,13 @@ function selph_render_page_header_meta_box( WP_Post $post ): void {
 	wp_nonce_field( 'selph_save_page_header', 'selph_page_header_nonce' );
 	?>
 	<p>
-		<label for="selph-page-header">
+		<label for="selph-page-header-input">
 			<?php esc_html_e( 'Header text', 'selph-theme' ); ?>
 		</label>
 	</p>
 	<input
 		type="text"
-		id="selph-page-header"
+		id="selph-page-header-input"
 		name="selph_page_header"
 		class="widefat"
 		value="<?php echo esc_attr( $value ); ?>"
