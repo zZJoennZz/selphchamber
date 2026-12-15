@@ -126,11 +126,18 @@ function selph_format_time( int $timestamp ): string {
  * A matching start and end date is shown once.
  */
 function selph_format_event_date_range( string $start_date, string $end_date = '' ): string {
+	if ( ! preg_match( '/^\\d{4}-\\d{2}-\\d{2}$/', $start_date ) ) {
+		return '';
+	}
+
 	$start = date_create_immutable( $start_date . ' 12:00', wp_timezone() );
 	if ( ! $start ) {
 		return '';
 	}
 
+	if ( '' !== $end_date && ! preg_match( '/^\\d{4}-\\d{2}-\\d{2}$/', $end_date ) ) {
+		$end_date = $start_date;
+	}
 	$end = date_create_immutable( ( '' !== $end_date ? $end_date : $start_date ) . ' 12:00', wp_timezone() );
 	if ( ! $end || $end < $start ) {
 		$end = $start;
