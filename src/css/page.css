@@ -1,18 +1,105 @@
-/* Generic static pages — sidebar layout, breadcrumbs */
+/* ------------------------------------------------------------------
+   REGULAR PAGE — page.php only.
+   Keep this entry free of preflight; globals.css owns the base reset.
+------------------------------------------------------------------- */
 @import "./tokens.css";
 @import "tailwindcss/utilities.css" layer(utilities);
 @reference "./globals.css";
+
 @layer components {
+  /* Retained utility layout for pages that intentionally use a sidebar. */
   .page-with-sidebar {
     @apply mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 py-12 lg:grid-cols-3;
   }
+
   .page-main {
     @apply lg:col-span-2;
   }
-  .breadcrumbs {
-    @apply mb-4 text-sm text-ink/70;
+
+  .page-hero {
+    @apply relative isolate flex min-h-[18rem] items-end overflow-hidden bg-ink text-white sm:min-h-[22rem] lg:min-h-[25rem];
   }
+
+  .page-hero__media {
+    @apply absolute inset-0 -z-10 overflow-hidden bg-ink;
+  }
+
+  .page-hero__image {
+    @apply absolute inset-0 h-full w-full object-cover object-center;
+  }
+
+  /* Strong dark overlay helps maintain white-text contrast across images. */
+  .page-hero__overlay {
+    @apply absolute inset-0;
+    background: linear-gradient(
+      90deg,
+      rgb(10 43 58 / 88%) 0%,
+      rgb(10 43 58 / 85%) 58%,
+      rgb(10 43 58 / 82%) 100%
+    );
+  }
+
+  .page-hero__fallback {
+    @apply absolute inset-0;
+    background: linear-gradient(135deg, var(--color-deep), var(--color-ink) 78%);
+  }
+
+  .page-hero__inner {
+    @apply w-full pb-10 pt-12 sm:pb-12 sm:pt-14 lg:pb-14;
+  }
+
+  .page-hero__title {
+    @apply mt-6 max-w-4xl font-display text-4xl font-extrabold leading-tight text-white sm:text-5xl lg:text-6xl;
+    text-wrap: balance;
+  }
+
+  .page-hero__subheader {
+    @apply mt-4 max-w-3xl text-base leading-relaxed text-white sm:text-lg;
+    text-wrap: pretty;
+  }
+
+  .breadcrumbs {
+    @apply max-w-full text-sm leading-relaxed text-white;
+  }
+
+  .breadcrumbs__list {
+    @apply m-0 flex flex-wrap items-center gap-x-2 gap-y-1 p-0;
+    list-style: none;
+  }
+
+  .breadcrumbs__item {
+    @apply inline-flex min-w-0 items-center gap-2;
+  }
+
+  .breadcrumbs__item + .breadcrumbs__item::before {
+    content: "/";
+    @apply mr-0 text-white/80;
+  }
+
   .breadcrumbs a {
-    @apply underline decoration-selph-blue underline-offset-2 hover:text-deep-blue;
+    @apply rounded-sm font-semibold text-white underline decoration-white/80 decoration-1 underline-offset-4 transition-colors;
+  }
+
+  .breadcrumbs a:hover {
+    @apply text-teal decoration-teal;
+  }
+
+  .breadcrumbs__item--current {
+    @apply font-semibold text-white;
+  }
+
+  .page-content {
+    @apply w-full;
+  }
+
+  .page-links {
+    @apply mx-auto my-10 flex max-w-6xl flex-wrap items-center gap-3 px-6;
+  }
+
+  .page-links a {
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-ink/25 px-3 py-2 font-semibold text-deep underline underline-offset-4 hover:bg-cloud;
   }
 }
+
+/* Do not constrain .page-content: Elementor sections, containers, and
+   full-width layouts need to retain control of their own widths. */
