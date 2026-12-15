@@ -14,11 +14,13 @@ foreach (
 		'helpers',
 		'template-tags',
 		'icons',
+		'post-types',
 		'demo-content',
 		'customizer/schema',
 		'customizer/register',
 		'customizer/color-guard',
 		'post-types/queries',
+		'shortcodes',
 		'partners',
 		'page-meta',
 	] as $selph_file
