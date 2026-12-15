@@ -141,7 +141,7 @@ function selph_register_content_types(): void {
  * ------------------------------------------------------------------ */
 add_action( 'init', 'selph_register_meta_boxes', 20 );
 function selph_register_meta_boxes(): void {
-	if ( ! is_admin() ) {
+	if ( ! is_admin() || ! class_exists( 'Selph_Chamber_Meta_Box' ) ) {
 		return;
 	}
 
