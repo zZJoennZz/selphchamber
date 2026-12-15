@@ -22,13 +22,14 @@ if ( have_posts() ) :
 			'full',
 			[
 				'class'         => 'page-hero__image',
-					'alt'           => '',
-					'loading'       => 'eager',
-					'fetchpriority' => 'high',
-					'decoding'      => 'async',
-				]
+				'alt'           => '',
+				'loading'       => 'eager',
+				'fetchpriority' => 'high',
+				'decoding'      => 'async',
+			]
 		);
-		$ancestor_ids  = array_reverse( get_post_ancestors( $page_id ) );
+		$page_subheader = get_post_meta( $page_id, '_selph_page_subheader', true );
+		$ancestor_ids   = array_reverse( get_post_ancestors( $page_id ) );
 		?>
 		<main id="main" class="selph-page">
 			<section class="page-hero" aria-labelledby="page-title">
@@ -61,6 +62,10 @@ if ( have_posts() ) :
 					</nav>
 
 					<h1 id="page-title" class="page-hero__title"><?php the_title(); ?></h1>
+
+					<?php if ( is_string( $page_subheader ) && '' !== trim( $page_subheader ) ) : ?>
+						<p class="page-hero__subheader"><?php echo esc_html( $page_subheader ); ?></p>
+					<?php endif; ?>
 				</div>
 			</section>
 
