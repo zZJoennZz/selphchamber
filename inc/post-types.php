@@ -85,33 +85,110 @@ function selph_register_content_types(): void {
  * ------------------------------------------------------------------ */
 add_action( 'init', 'selph_register_meta_boxes', 20 );
 function selph_register_meta_boxes(): void {
-	if ( ! is_admin() || ! class_exists( 'Selph_Chamber_Meta_Box' ) ) {
+	if ( ! is_admin() ) {
 		return;
 	}
 
-	new Selph_Chamber_Meta_Box(
-		'selph_event',
+	if ( class_exists( 'Selph_Chamber_Meta_Box' ) ) {
+		new Selph_Chamber_Meta_Box(
+			'selph_event',
+			__( 'Event details', 'selph-theme' ),
+			[
+				[ 'key' => 'date', 'label' => __( 'Start date', 'selph-theme' ), 'type' => 'date', 'required' => true ],
+				[ 'key' => 'end_date', 'label' => __( 'End date', 'selph-theme' ), 'type' => 'date', 'required' => true, 'help' => __( 'Use the same date as the start date for a single-day event.', 'selph-theme' ) ],
+				[ 'key' => 'url', 'label' => __( 'Link URL', 'selph-theme' ), 'type' => 'url' ],
+				[ 'key' => 'link_label', 'label' => __( 'Link text', 'selph-theme' ), 'type' => 'text' ],
+			]
+		);
+
+		new Selph_Chamber_Meta_Box(
+			'selph_testimonial',
+			__( 'Testimonial details', 'selph-theme' ),
+			[
+				[ 'key' => 'quote', 'label' => __( 'Quote', 'selph-theme' ), 'type' => 'textarea' ],
+				[ 'key' => 'business', 'label' => __( 'Business', 'selph-theme' ), 'type' => 'text' ],
+			]
+		);
+		return;
+	}
+
+	// Keep the Events editor usable when the optional helper plugin is inactive.
+	add_meta_box(
+		'selph-event-details',
 		__( 'Event details', 'selph-theme' ),
-		[
-			[ 'key' => 'date', 'label' => __( 'Start date', 'selph-theme' ), 'type' => 'date', 'required' => true, 'help' => __( 'Required. Use the same date for a single-day event.', 'selph-theme' ) ],
-			[ 'key' => 'end_date', 'label' => __( 'End date', 'selph-theme' ), 'type' => 'date', 'required' => true, 'help' => __( 'Required. Use the same date as the start date for a single-day event. The end date cannot be earlier than the start date.', 'selph-theme' ) ],
-			[ 'key' => 'start', 'label' => __( 'Start time', 'selph-theme' ), 'type' => 'time', 'help' => __( 'Optional. Uses the website timezone.', 'selph-theme' ) ],
-			[ 'key' => 'end', 'label' => __( 'End time', 'selph-theme' ), 'type' => 'time', 'help' => __( 'Optional. Leave blank if there is no fixed end time.', 'selph-theme' ) ],
-			[ 'key' => 'place', 'label' => __( 'Venue / location', 'selph-theme' ), 'type' => 'text', 'help' => __( 'Optional. Example: Chamber Conference Room or 123 Main Street.', 'selph-theme' ) ],
-			[ 'key' => 'url', 'label' => __( 'Link URL', 'selph-theme' ), 'type' => 'url', 'help' => __( 'Optional. Enter the registration page or event details URL.', 'selph-theme' ) ],
-			[ 'key' => 'link_label', 'label' => __( 'Link text', 'selph-theme' ), 'type' => 'text', 'help' => __( 'For example "Register", "Get tickets", or "Details".', 'selph-theme' ) ],
-		]
+		'selph_render_event_details_meta_box',
+		'selph_event',
+		'normal',
+		'high'
 	);
+}
 
-	new Selph_Chamber_Meta_Box(
-		'selph_testimonial',
-		__( 'Testimonial details', 'selph-theme' ),
-		[
-			[ 'key' => 'quote', 'label' => __( 'Quote', 'selph-theme' ), 'type' => 'textarea', 'help' => __( 'Keep it under about 40 words. Use the featured image for an optional photo. The post title is the person\'s name.', 'selph-theme' ) ],
-			[ 'key' => 'business', 'label' => __( 'Business', 'selph-theme' ), 'type' => 'text' ],
-		]
-	);
+/**
+ * Render event fields when the helper plugin's meta-box class is unavailable.
+ */
+function selph_render_event_details_meta_box( WP_Post $post ): void {
+	wp_nonce_field( 'selph_save_event_details', 'selph_event_details_nonce' );
+	$fields = [
+		'date'       => [ __( 'Start date', 'selph-theme' ), 'date' ],
+		'end_date'   => [ __( 'End date', 'selph-theme' ), 'date' ],
+		'url'        => [ __( 'Link URL', 'selph-theme' ), 'url' ],
+		'link_label' => [ __( 'Link text', 'selph-theme' ), 'text' ],
+	];
+	echo '<div class="selph-event-fields">';
+	foreach ( $fields as $key => $field ) {
+		$value = (string) get_post_meta( $post->ID, '_selph_' . $key, true );
+		printf(
+			'<p><label for="selph-event-%1$s"><strong>%2$s</strong></label><br><input class="widefat" id="selph-event-%1$s" name="selph_event[%1$s]" type="%3$s" value="%4$s"%5$s></p>',
+			esc_attr( $key ),
+			esc_html( $field[0] ),
+			esc_attr( $field[1] ),
+			esc_attr( $value ),
+			'date' === $field[1] && 'date' === $key ? ' required' : ''
+		);
+		if ( 'end_date' === $key ) {
+			echo '<p class="description">' . esc_html__( 'For a single-day event, use the same date for both fields. For a multi-day event, enter its final date.', 'selph-theme' ) . '</p>';
+		}
+	}
+	echo '</div>';
+}
 
+/**
+ * Save event fields rendered by the theme fallback meta box.
+ */
+add_action( 'save_post_selph_event', 'selph_save_event_details_meta_box', 10, 2 );
+function selph_save_event_details_meta_box( int $post_id, WP_Post $post ): void {
+	if (
+		! isset( $_POST['selph_event_details_nonce'] )
+		|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['selph_event_details_nonce'] ) ), 'selph_save_event_details' )
+		|| ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE )
+		|| wp_is_post_revision( $post_id )
+		|| ! current_user_can( 'edit_post', $post_id )
+		|| ! isset( $_POST['selph_event'] )
+		|| ! is_array( $_POST['selph_event'] )
+	) {
+		return;
+	}
+
+	$input = wp_unslash( $_POST['selph_event'] );
+	$date  = isset( $input['date'] ) ? sanitize_text_field( $input['date'] ) : '';
+	$end   = isset( $input['end_date'] ) ? sanitize_text_field( $input['end_date'] ) : '';
+
+	$valid_date = static function ( string $value ): bool {
+		$date_object = DateTimeImmutable::createFromFormat( '!Y-m-d', $value );
+		return $date_object && $date_object->format( 'Y-m-d' ) === $value;
+	};
+
+	if ( ! $valid_date( $date ) ) {
+		$date = '';
+	}
+	if ( ! $valid_date( $end ) || ( '' !== $date && $end < $date ) ) {
+		$end = $date;
+	}
+
+	update_post_meta( $post_id, '_selph_date', $date );
+	update_post_meta( $post_id, '_selph_end_date', $end );
+	update_post_meta( $post_id, '_selph_url', isset( $input['url'] ) ? esc_url_raw( $input['url'] ) : '' );
+	update_post_meta( $post_id, '_selph_link_label', isset( $input['link_label'] ) ? sanitize_text_field( $input['link_label'] ) : '' );
 }
 
 /* ------------------------------------------------------------------
