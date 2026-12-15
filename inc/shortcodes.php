@@ -36,38 +36,16 @@ function selph_testimonials_shortcode( $atts = [] ): string {
 	);
 
 	$limit = max( 1, min( 12, absint( $atts['limit'] ) ) );
-	$query = new WP_Query(
-		[
-			'post_type'      => 'selph_testimonial',
-			'post_status'    => 'publish',
-			'posts_per_page' => $limit,
-			'orderby'        => [ 'menu_order' => 'ASC', 'date' => 'DESC' ],
-			'no_found_rows'  => true,
-		]
-	);
-
-	$items = [];
-	foreach ( $query->posts as $post ) {
-		$quote = trim( (string) get_post_meta( $post->ID, '_selph_quote', true ) );
-		if ( '' === $quote ) {
-			continue;
-		}
-		$items[] = [
-			'quote'    => $quote,
-			'name'     => get_the_title( $post ),
-			'business' => (string) get_post_meta( $post->ID, '_selph_business', true ),
-		];
-	}
-	wp_reset_postdata();
-
+	$items = selph_get_testimonials( $limit );
 	if ( ! $items ) {
 		return '';
 	}
 
-	$scope_id  = wp_unique_id( 'selph-testimonials-' );
-	$title_id  = $scope_id . 'title';
-	$title     = trim( (string) $atts['title'] );
-	$aria      = '' !== $title ? ' aria-labelledby="' . esc_attr( $title_id ) . '"' : ' aria-label="' . esc_attr__( 'Testimonials', 'selph-theme' ) . '"';
+	$scope_id = wp_unique_id( 'selph-testimonials-' );
+	$title_id = $scope_id . '-title';
+	$title    = trim( (string) $atts['title'] );
+	$aria     = '' !== $title ? ' aria-labelledby="' . esc_attr( $title_id ) . '"' : ' aria-label="' . esc_attr__( 'Testimonials', 'selph-theme' ) . '"';
+
 	ob_start();
 	?>
 	<section class="bg-lime py-16 lg:py-20"<?php echo $aria; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
@@ -79,8 +57,10 @@ function selph_testimonials_shortcode( $atts = [] ): string {
 			<div data-carousel role="group" aria-roledescription="carousel" aria-label="<?php esc_attr_e( 'Member testimonials', 'selph-theme' ); ?>" aria-live="polite" class="mt-8 min-h-[13rem]">
 				<?php foreach ( $items as $item ) : ?>
 					<figure data-slide class="hero-in">
-						<blockquote class="font-display text-2xl font-bold leading-snug sm:text-3xl">&ldquo;<?php echo esc_html( $item['quote'] ); ?>&rdquo;</blockquote>
-						<figcaption class="mt-5 text-lg"><strong><?php echo esc_html( $item['name'] ); ?></strong><?php echo '' !== $item['business'] ? ', ' . esc_html( $item['business'] ) : ''; ?></figcaption>
+						<blockquote class="font-display text-2xl font-bold leading-snug sm:text-3xl">&ldquo;<?php echo wp_kses_post( apply_filters( 'the_content', $item['content'] ) ); ?>&rdquo;</blockquote>
+						<figcaption class="mt-5 text-lg">
+							<strong><?php if ( '' !== $item['url'] ) : ?><a class="link" href="<?php echo esc_url( $item['url'] ); ?>"><?php endif; ?><?php echo esc_html( $item['name'] ); ?><?php if ( '' !== $item['url'] ) : ?></a><?php endif; ?></strong><?php echo '' !== $item['person_title'] ? ', ' . esc_html( $item['person_title'] ) : ''; ?>
+						</figcaption>
 					</figure>
 				<?php endforeach; ?>
 			</div>
@@ -90,7 +70,7 @@ function selph_testimonials_shortcode( $atts = [] ): string {
 					<button data-carousel-prev type="button" class="grid h-11 w-11 place-items-center rounded-full border-2 border-ink transition-colors hover:bg-ink hover:text-white" aria-label="<?php esc_attr_e( 'Previous testimonial', 'selph-theme' ); ?>">
 						<svg aria-hidden="true" viewBox="0 0 20 20" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"/></svg>
 					</button>
-					<div data-carousel-dots data-dot-label="<?php echo esc_attr__( 'Show testimonial %d', 'selph-theme' ); ?>" class="flex text-ink"></div>
+					<div data-carousel-dots data-dot-label="<?php echo esc_attr__( 'Show testimonial %d', 'selph-theme' ); ?>" class="flex"></div>
 					<button data-carousel-next type="button" class="grid h-11 w-11 place-items-center rounded-full border-2 border-ink transition-colors hover:bg-ink hover:text-white" aria-label="<?php esc_attr_e( 'Next testimonial', 'selph-theme' ); ?>">
 						<svg aria-hidden="true" viewBox="0 0 20 20" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l6 6-6 6"/></svg>
 					</button>
