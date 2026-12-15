@@ -89,8 +89,8 @@ function selph_register_meta_boxes( string $post_type, WP_Post $post ): void {
 		return;
 	}
 
-	if ( class_exists( 'Selph_Meta_Box' ) ) {
-		new Selph_Meta_Box(
+	if ( class_exists( 'Selph_Chamber_Meta_Box' ) ) {
+		new Selph_Chamber_Meta_Box(
 			'selph_event',
 			__( 'Event details', 'selph-theme' ),
 			[
@@ -101,7 +101,7 @@ function selph_register_meta_boxes( string $post_type, WP_Post $post ): void {
 			]
 		);
 
-		new Selph_Meta_Box(
+		new Selph_Chamber_Meta_Box(
 			'selph_testimonial',
 			__( 'Testimonial details', 'selph-theme' ),
 			[
