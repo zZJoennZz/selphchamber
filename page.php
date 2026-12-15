@@ -28,6 +28,11 @@ if ( have_posts() ) :
 				'decoding'      => 'async',
 			]
 		);
+		$page_title    = get_the_title( $page_id );
+		$custom_header = get_post_meta( $page_id, '_selph_page_header', true );
+		$hero_heading  = is_string( $custom_header ) && '' !== trim( $custom_header )
+			? $custom_header
+			: $page_title;
 		$page_subheader = get_post_meta( $page_id, '_selph_page_subheader', true );
 		$ancestor_ids   = array_reverse( get_post_ancestors( $page_id ) );
 		?>
@@ -56,12 +61,12 @@ if ( have_posts() ) :
 							<?php endforeach; ?>
 
 							<li class="breadcrumbs__item breadcrumbs__item--current" aria-current="page">
-								<span><?php the_title(); ?></span>
+								<span><?php echo esc_html( $page_title ); ?></span>
 							</li>
 						</ol>
 					</nav>
 
-					<h1 id="page-title" class="page-hero__title"><?php the_title(); ?></h1>
+					<h1 id="page-title" class="page-hero__title"><?php echo esc_html( $hero_heading ); ?></h1>
 
 					<?php if ( is_string( $page_subheader ) && '' !== trim( $page_subheader ) ) : ?>
 						<p class="page-hero__subheader"><?php echo esc_html( $page_subheader ); ?></p>
