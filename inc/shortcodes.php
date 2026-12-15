@@ -1,6 +1,6 @@
 <?php
 /**
- * Reusable homepage sections for testimonials and this month's events.
+ * Reusable homepage sections for testimonials and upcoming events.
  *
  * @package Selph_Theme
  */
@@ -110,11 +110,12 @@ function selph_testimonials_shortcode( $atts = [] ): string {
 function selph_month_events_shortcode( $atts = [] ): string {
 	$atts = shortcode_atts(
 		[
-			'title'        => __( 'Events all year long', 'selph-theme' ),
-			'intro'        => '',
-			'list_title'   => __( 'Looking ahead', 'selph-theme' ),
-			'limit'        => 4,
-			'calendar_url' => '',
+			'title'         => selph_text( 'events_title' ),
+			'intro'         => selph_text( 'events_intro' ),
+			'list_title'    => selph_text( 'events_list_title' ),
+			'limit'         => 4,
+			'calendar_url'  => selph_link( 'calendar_url', '#events' ),
+			'calendar_label' => selph_text( 'events_btn_label' ),
 		],
 		(array) $atts,
 		'selph_month_events'
@@ -129,7 +130,8 @@ function selph_month_events_shortcode( $atts = [] ): string {
 	$title      = trim( (string) $atts['title'] );
 	$list_title = trim( (string) $atts['list_title'] );
 	$intro      = trim( (string) $atts['intro'] );
-	$calendar   = esc_url( (string) $atts['calendar_url'] );
+	$calendar       = esc_url( (string) $atts['calendar_url'] );
+	$calendar_label = trim( (string) $atts['calendar_label'] );
 	$section_id = wp_unique_id( 'selph-month-events-' );
 	$title_id   = $section_id . 'title';
 	$aria       = '' !== $title ? ' aria-labelledby="' . esc_attr( $title_id ) . '"' : ' aria-label="' . esc_attr__( 'Upcoming events', 'selph-theme' ) . '"';
@@ -154,7 +156,7 @@ function selph_month_events_shortcode( $atts = [] ): string {
 					<p class="mt-4 max-w-[48ch] text-lg"><?php echo esc_html( $intro ); ?></p>
 				<?php endif; ?>
 				<?php if ( '' !== $calendar ) : ?>
-					<a class="btn btn-primary mt-6" href="<?php echo esc_url( $calendar ); ?>"><?php esc_html_e( 'View the full calendar', 'selph-theme' ); ?></a>
+					<a class="btn btn-primary mt-6" href="<?php echo esc_url( $calendar ); ?>"><?php echo esc_html( '' !== $calendar_label ? $calendar_label : __( 'View the full calendar', 'selph-theme' ) ); ?></a>
 				<?php endif; ?>
 				<?php if ( '' !== $image ) : ?>
 					<div class="mt-8 overflow-hidden rounded-2xl shadow-md ring-1 ring-ink/10"><?php echo $image; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_get_attachment_image output. ?></div>
