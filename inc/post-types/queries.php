@@ -17,6 +17,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array<int, array{title: string, text: string, kicker: string, url: string, icon: string, tone: string}>
  */
 function selph_get_cards( string $group ): array {
+	if ( ! post_type_exists( 'selph_card' ) || ! taxonomy_exists( 'selph_card_group' ) ) {
+		return selph_demo_mode() ? selph_demo_cards( $group ) : [];
+	}
+
 	$query = new WP_Query(
 		[
 			'post_type'      => 'selph_card',
@@ -91,6 +95,10 @@ function selph_get_testimonials(): array {
  * @return array<int, array{name: string, url: string, logo_id: int}>
  */
 function selph_get_communities(): array {
+	if ( ! post_type_exists( 'selph_community' ) ) {
+		return selph_demo_mode() ? selph_demo_communities() : [];
+	}
+
 	$query = new WP_Query(
 		[
 			'post_type'      => 'selph_community',
