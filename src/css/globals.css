@@ -395,13 +395,42 @@ body.has-solid-header #site-header .nav-btn-solid { background: var(--color-sky)
 body.has-solid-header #site-header .nav-btn-solid:hover { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
 
 @media (max-width: 1023px) {
-  #site-header #site-nav[data-open="true"] {
-    background: var(--color-paper);
-    border-radius: 0 0 1rem 1rem;
-    box-shadow: 0 12px 24px color-mix(in srgb, var(--color-ink) 12%, transparent);
-    margin-top: 0.25rem;
-    padding: 0.5rem 0 1rem;
+  /* Keep the header controls above the full-screen mobile navigation. */
+  #site-header > .wrap { position: relative; }
+  #site-header > .wrap > :not(#site-nav) {
+    position: relative;
+    z-index: 2;
   }
+
+  /* The open menu is a full-viewport drawer, not a floating dropdown card. */
+  #site-header #site-nav[data-open="true"] {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: 0;
+    padding: calc(5.5rem + env(safe-area-inset-top)) 1.25rem calc(2rem + env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 0;
+    background: var(--color-paper);
+    box-shadow: none;
+  }
+
+  /* A transparent hero header uses white branding by default.
+     Switch the logo and toggle to dark colors while the drawer is open. */
+  #site-header:has(#site-nav[data-open="true"]) .logo-text {
+    color: var(--color-deep);
+  }
+  #site-header:has(#site-nav[data-open="true"]) .menu-btn-border {
+    border-color: var(--color-ink);
+    color: var(--color-ink);
+  }
+
   #site-header #site-nav[data-open="true"] .nav-link { color: var(--color-ink); }
   #site-header #site-nav[data-open="true"] li { border-color: color-mix(in srgb, var(--color-ink) 10%, transparent); }
   #site-header #site-nav[data-open="true"] .nav-btn-outline { border-color: var(--color-ink); color: var(--color-ink); }
