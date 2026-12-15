@@ -127,68 +127,35 @@ function selph_month_events_shortcode( $atts = [] ): string {
 	if ( ! $events ) {
 		return '';
 	}
-
-	$title      = trim( (string) $atts['title'] );
 	$list_title = trim( (string) $atts['list_title'] );
-	$intro      = trim( (string) $atts['intro'] );
-	$calendar       = esc_url( (string) $atts['calendar_url'] );
-	$calendar_label = trim( (string) $atts['calendar_label'] );
+
 	$section_id     = sanitize_html_class( (string) $atts['id'] );
 	$section_id     = '' !== $section_id ? $section_id : wp_unique_id( 'selph-month-events-' );
-	$title_id   = $section_id . '-title';
-	$aria       = '' !== $title ? ' aria-labelledby="' . esc_attr( $title_id ) . '"' : ' aria-label="' . esc_attr__( 'Upcoming events', 'selph-theme' ) . '"';
-	$image      = selph_image(
-		(int) selph_mod( 'events_image' ),
-		'large',
-		[
-			'class'   => 'aspect-[16/10] w-full object-cover',
-			'loading' => 'lazy',
-		]
-	);
 
 	ob_start();
 	?>
-	<section id="<?php echo esc_attr( $section_id ); ?>" class="scroll-mt-nav bg-teal py-16 lg:py-20"<?php echo $aria; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
-		<div class="wrap grid gap-10 lg:grid-cols-[1fr_1.4fr]">
-			<div data-reveal>
-				<?php if ( '' !== $title ) : ?>
-					<h2 id="<?php echo esc_attr( $title_id ); ?>" class="text-3xl font-extrabold sm:text-4xl"><?php echo esc_html( $title ); ?></h2>
-				<?php endif; ?>
-				<?php if ( '' !== $intro ) : ?>
-					<p class="mt-4 max-w-[48ch] text-lg"><?php echo esc_html( $intro ); ?></p>
-				<?php endif; ?>
-				<?php if ( '' !== $calendar ) : ?>
-					<a class="btn btn-primary mt-6" href="<?php echo esc_url( $calendar ); ?>"><?php echo esc_html( '' !== $calendar_label ? $calendar_label : __( 'View the full calendar', 'selph-theme' ) ); ?></a>
-				<?php endif; ?>
-				<?php if ( '' !== $image ) : ?>
-					<div class="mt-8 overflow-hidden rounded-2xl shadow-md ring-1 ring-ink/10"><?php echo $image; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_get_attachment_image output. ?></div>
-				<?php endif; ?>
-			</div>
-
-			<div data-reveal style="--d:.12s">
-				<?php if ( '' !== $list_title ) : ?>
-					<h2 id="<?php echo esc_attr( $section_id . '-this-month' ); ?>" class="scroll-mt-nav text-xl font-extrabold text-deep"><?php echo esc_html( $list_title ); ?></h2>
-				<?php endif; ?>
-				<ul class="mt-4 divide-y divide-ink/10">
-					<?php foreach ( $events as $event ) : ?>
-						<li class="-mx-2 flex gap-4 rounded-lg px-2 py-4 transition-colors duration-200 hover:bg-lime/70">
-							<div class="w-14 shrink-0 rounded-lg bg-lime py-2 text-center" aria-hidden="true">
-								<div class="text-xs font-semibold"><?php echo esc_html( $event['month'] ); ?></div>
-								<div class="font-display text-2xl font-extrabold leading-none"><?php echo esc_html( $event['day'] ); ?></div>
-							</div>
-							<div class="flex-1">
-								<h3 class="font-display text-lg font-bold leading-snug"><?php echo esc_html( $event['title'] ); ?></h3>
-								<p class="text-sm"><?php echo esc_html( implode( ', ', array_filter( [ $event['date_label'], $event['time_label'], $event['place'] ] ) ) ); ?></p>
-								<?php if ( '' !== $event['url'] ) : ?>
-									<a class="link text-sm" href="<?php echo esc_url( $event['url'] ); ?>"><?php echo esc_html( $event['link_label'] ); ?><span class="sr-only"> <?php echo esc_html( sprintf( /* translators: 1: month, 2: day. */ __( 'on %1$s %2$s', 'selph-theme' ), $event['month'], $event['day'] ) ); ?></span></a>
-								<?php endif; ?>
-							</div>
-						</li>
-					<?php endforeach; ?>
-				</ul>
-			</div>
-		</div>
-	</section>
+	<div data-reveal style="--d:.12s">
+		<?php if ( '' !== $list_title ) : ?>
+			<h2 id="<?php echo esc_attr( $section_id . '-this-month' ); ?>" class="scroll-mt-nav text-xl font-extrabold text-deep"><?php echo esc_html( $list_title ); ?></h2>
+		<?php endif; ?>
+		<ul class="mt-4 divide-y divide-ink/10">
+			<?php foreach ( $events as $event ) : ?>
+				<li class="-mx-2 flex gap-4 rounded-lg px-2 py-4 transition-colors duration-200 hover:bg-lime/70">
+					<div class="w-14 shrink-0 rounded-lg bg-lime py-2 text-center" aria-hidden="true">
+						<div class="text-xs font-semibold"><?php echo esc_html( $event['month'] ); ?></div>
+						<div class="font-display text-2xl font-extrabold leading-none"><?php echo esc_html( $event['day'] ); ?></div>
+					</div>
+					<div class="flex-1">
+						<h3 class="font-display text-lg font-bold leading-snug"><?php echo esc_html( $event['title'] ); ?></h3>
+						<p class="text-sm"><?php echo esc_html( implode( ', ', array_filter( [ $event['date_label'], $event['time_label'], $event['place'] ] ) ) ); ?></p>
+						<?php if ( '' !== $event['url'] ) : ?>
+							<a class="link text-sm" href="<?php echo esc_url( $event['url'] ); ?>"><?php echo esc_html( $event['link_label'] ); ?><span class="sr-only"> <?php echo esc_html( sprintf( /* translators: 1: month, 2: day. */ __( 'on %1$s %2$s', 'selph-theme' ), $event['month'], $event['day'] ) ); ?></span></a>
+						<?php endif; ?>
+					</div>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+	</div>
 	<?php
 	return (string) ob_get_clean();
 }
