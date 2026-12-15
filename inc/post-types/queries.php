@@ -60,14 +60,15 @@ function selph_get_cards( string $group ): array {
 }
 
 /**
- * @return array<int, array{quote: string, name: string, business: string, photo_id: int}>
+ * @return array<int, array{content: string, name: string, person_title: string, url: string}>
  */
-function selph_get_testimonials(): array {
+function selph_get_testimonials( int $limit = 6 ): array {
+	$limit = max( 1, min( 12, $limit ) );
 	$query = new WP_Query(
 		[
 			'post_type'      => 'selph_testimonial',
 			'post_status'    => 'publish',
-			'posts_per_page' => 12,
+			'posts_per_page' => $limit,
 			'orderby'        => [ 'menu_order' => 'ASC', 'date' => 'DESC' ],
 			'no_found_rows'  => true,
 		]
@@ -75,15 +76,18 @@ function selph_get_testimonials(): array {
 
 	$items = [];
 	foreach ( $query->posts as $post ) {
-		$quote = (string) get_post_meta( $post->ID, '_selph_quote', true );
-		if ( '' === $quote ) {
+		$content = trim( (string) $post->post_content );
+		if ( '' === $content ) {
+			$content = trim( (string) get_post_meta( $post->ID, '_selph_quote', true ) );
+		}
+		if ( '' === $content ) {
 			continue;
 		}
 		$items[] = [
-			'quote'    => $quote,
-			'name'     => get_the_title( $post ),
-			'business' => (string) get_post_meta( $post->ID, '_selph_business', true ),
-			'photo_id' => (int) get_post_thumbnail_id( $post ),
+			'content'      => $content,
+			'name'         => get_the_title( $post ),
+			'person_title' => (string) get_post_meta( $post->ID, '_selph_person_title', true ),
+			'url'          => (string) get_post_meta( $post->ID, '_selph_url', true ),
 		];
 	}
 	wp_reset_postdata();
